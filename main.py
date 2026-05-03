@@ -44,7 +44,13 @@ def create_squares(count: int) -> List[dict]:
 	- Return the list of square dicts
 	"""
 	# TODO: implement square creation
-	raise NotImplementedError("create_squares is a stub — implement square generation")
+	squares = []
+	for i in range(SQUARE_COUNT):
+        square = {"x": random.randint(0, 800), "y": random.randint(0, 600), "vx": random.uniform(-3, 3), "vy": random.uniform(-3 ,3), "color": (255, 0, 0)}
+		squares.append(square)
+	return squares
+		
+		
 
 
 def update_squares(squares: List[dict], dt: float) -> None:
