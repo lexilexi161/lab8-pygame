@@ -84,7 +84,10 @@ def draw_squares(surface: pygame.Surface, squares: List[dict]) -> None:
 	- Flip/update the display in the main loop (do not do it here)
 	"""
 	# TODO: implement drawing
-	raise NotImplementedError("draw_squares is a stub — implement rendering of squares")
+	surface.fill(0, 0, 0)
+    for square in squares
+        pygame.draw.rect(surface, square["color"],(square["x"], square["y"], SQUARE_SIZE, SQUARE_SIZE))
+	
 
 
 def handle_events() -> bool:
