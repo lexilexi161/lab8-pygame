@@ -62,7 +62,17 @@ def update_squares(squares: List[dict], dt: float) -> None:
 	- Keep updates in-place (modify the dicts in `squares`)
 	"""
 	# TODO: implement update logic
-	raise NotImplementedError("update_squares is a stub — implement movement and bouncing")
+	for square in squares:
+        square["x"] = square["x"] + square["vx"] * dt
+		square["y"] = square["y"] + square["vy"] * dt
+		if ["x"] > 800:
+            square["vx"] = -square["vx"]
+		if square["x"] < 0:
+            square["vx"] = -square["vx"]
+		if square["y"] > 600:
+			square["vy"] = -square["vy"]
+		if square["y"] < 0:
+			square["vy"] = -square["vy"]
 
 
 def draw_squares(surface: pygame.Surface, squares: List[dict]) -> None:
