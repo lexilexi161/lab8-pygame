@@ -6,18 +6,18 @@ implement a simple app that displays 10 squares moving randomly on the screen.
 Do not implement the full logic unless instructed — use the stubs below to
 guide step-by-step implementation and learning.
 """
-
+import math
 import pygame
 import random
 from typing import List, Tuple
 
 
+SCREEN_SIZE: Tuple[int, int] = (800, 600)
+SQUARE_COUNT: int = 20
 SQUARE_MIN_SIZE: int = 10
 SQUARE_MAX_SIZE: int = 50
-MAX_SPEED: float = 300.0
-SCREEN_SIZE: Tuple[int, int] = (800, 600)
-SQUARE_COUNT: int = 100
-SQUARE_SIZE: int = 30
+MAX_SPEED: float = 600.0
+FLEE_RADIUS: float = 150.0
 
 
 def init_pygame() -> pygame.Surface:
@@ -34,6 +34,25 @@ def init_pygame() -> pygame.Surface:
     return screen
 
 
+def create_square() -> dict:
+    """Create a single square dict.
+    Pulled out of create_squares so rebirth can reuse it.
+    """
+    size = random.randint(SQUARE_MIN_SIZE, SQUARE_MAX_SIZE)
+    square = {
+        "x": float(random.randint(0, 800)),
+        "y": float(random.randint(0, 600)),
+        "vx": random.uniform(-200, 200),
+        "vy": random.uniform(-200, 200),
+        "color": (random.randint(50, 255), random.randint(50, 255), random.randint(50, 255)),
+        "size": size,
+        "max_speed": MAX_SPEED / size,
+        "lifespan": random.uniform(30, 180),
+        "age": 0.0
+    }
+    return square
+
+
 def create_squares(count: int) -> List[dict]:
     """Create initial square data structures.
 
@@ -47,19 +66,33 @@ def create_squares(count: int) -> List[dict]:
     """
     squares = []
     for i in range(count):
-        size =(random.randint(SQUARE_MIN_SIZE, SQUARE_MAX_SIZE))
-        square = {
-            "x": random.randint(0, 800),
-            "y": random.randint(0, 600),
-            "vx": random.uniform(-3, 3),
-            "vy": random.uniform(-3, 3),
-            "color": (255, 0, 0),
-            "size": size,
-            "speed": (MAX_SPEED/size)
-        
-        }
-        squares.append(square)
+        squares.append(create_square())
     return squares
+
+
+def apply_jitter(square: dict) -> None:
+    """Rotate the velocity vector by a small random angle each frame."""
+    angle = math.atan2(square["vy"], square["vx"])
+    angle += math.radians(random.uniform(-10, 10))
+    speed = math.hypot(square["vx"], square["vy"])
+    square["vx"] = speed * math.cos(angle)
+    square["vy"] = speed * math.sin(angle)
+
+
+def apply_flee(square: dict, squares: List[dict]) -> None:
+    """Push this square away from any bigger squares that are nearby."""
+    for other in squares:
+        if other is square:
+            continue
+        if other["size"] <= square["size"]:
+            continue
+        dx = square["x"] - other["x"]
+        dy = square["y"] - other["y"]
+        dist = math.hypot(dx, dy)
+        if dist < FLEE_RADIUS and dist > 0:
+            strength = (FLEE_RADIUS - dist) / FLEE_RADIUS
+            square["vx"] += (dx / dist) * strength * 50
+            square["vy"] += (dy / dist) * strength * 50
 
 
 def update_squares(squares: List[dict], dt: float) -> None:
@@ -73,17 +106,37 @@ def update_squares(squares: List[dict], dt: float) -> None:
     for square in squares:
         square["x"] = square["x"] + square["vx"] * dt
         square["y"] = square["y"] + square["vy"] * dt
-        if square["x"] > 800:
+
+        if square["x"] + square["size"] > 800:
             square["vx"] = -square["vx"]
         if square["x"] < 0:
             square["vx"] = -square["vx"]
-        if square["y"] > 600:
+        if square["y"] + square["size"] > 600:
             square["vy"] = -square["vy"]
         if square["y"] < 0:
             square["vy"] = -square["vy"]
 
+        # clamp position so squares never go outside the window
+        square["x"] = max(0, min(800 - square["size"], square["x"]))
+        square["y"] = max(0, min(600 - square["size"], square["y"]))
 
-def draw_squares(surface: pygame.Surface, squares: List[dict]) -> None:
+        speed = math.hypot(square["vx"], square["vy"])
+        if speed > square["max_speed"]:
+            scale = square["max_speed"] / speed
+            square["vx"] *= scale
+            square["vy"] *= scale
+
+        apply_jitter(square)
+        apply_flee(square, squares)
+
+        square["age"] += dt
+
+    for i in range(len(squares)):
+        if squares[i]["age"] >= squares[i]["lifespan"]:
+            squares[i] = create_square()
+
+
+def draw_squares(surface: pygame.Surface, squares: List[dict], font: pygame.font.Font, clock: pygame.time.Clock) -> None:
     """Draw the squares onto the given surface.
 
     TODO:
@@ -93,7 +146,12 @@ def draw_squares(surface: pygame.Surface, squares: List[dict]) -> None:
     """
     surface.fill((0, 0, 0))
     for square in squares:
-        pygame.draw.rect(surface, square["color"], (square["x"], square["y"], SQUARE_SIZE, SQUARE_SIZE))
+        pygame.draw.rect(surface, square["color"], (square["x"], square["y"], square["size"], square["size"]))
+
+    # HUD
+    fps_text = font.render(f"FPS: {clock.get_fps():.1f}", True, (255, 255, 255))
+    surface.blit(fps_text, (10, 10))
+
     pygame.display.flip()
 
 
@@ -108,6 +166,9 @@ def handle_events() -> bool:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             return False
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_ESCAPE:
+                return False
     return True
 
 
@@ -116,10 +177,13 @@ def main() -> None:
     surface = init_pygame()
     squares = create_squares(SQUARE_COUNT)
     clock = pygame.time.Clock()
+    font = pygame.font.SysFont(None, 36)
+
     while handle_events():
         dt = clock.tick(60) / 1000
         update_squares(squares, dt)
-        draw_squares(surface, squares)
+        draw_squares(surface, squares, font, clock)
+
     pygame.quit()
 
 
