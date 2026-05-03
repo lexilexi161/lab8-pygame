@@ -12,8 +12,11 @@ import random
 from typing import List, Tuple
 
 
+SQUARE_MIN_SIZE: int = 10
+SQUARE_MAX_SIZE: int = 50
+MAX_SPEED: float = 300.0
 SCREEN_SIZE: Tuple[int, int] = (800, 600)
-SQUARE_COUNT: int = 10
+SQUARE_COUNT: int = 100
 SQUARE_SIZE: int = 30
 
 
@@ -44,12 +47,16 @@ def create_squares(count: int) -> List[dict]:
     """
     squares = []
     for i in range(count):
+        size =(random.randint(SQUARE_MIN_SIZE, SQUARE_MAX_SIZE))
         square = {
             "x": random.randint(0, 800),
             "y": random.randint(0, 600),
             "vx": random.uniform(-3, 3),
             "vy": random.uniform(-3, 3),
-            "color": (255, 0, 0)
+            "color": (255, 0, 0),
+            "size": size,
+            "speed": (MAX_SPEED/size)
+        
         }
         squares.append(square)
     return squares
