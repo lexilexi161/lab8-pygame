@@ -114,6 +114,13 @@ def apply_flee(square: dict, squares: List[dict]) -> None:
             square["vy"] += (dy / dist) * strength * 50
 
 
+def check_collision(a: dict, b: dict) -> bool:
+    #question 3 - using pygame.rect
+    rect_a: pygame.rect = pygame.rect(a["x"], a["y"], a["size"], a["size"])
+    rect_b: pygame.rect = pygame.rect(b["x"], b["y"], b["size"], b["size"])
+    return rect_a.colliderect(rect_b)
+
+
 def update_squares(squares: List[dict], dt: float) -> None:
     """Update square positions.
 
@@ -200,7 +207,6 @@ def main() -> None:
         dt = clock.tick(60) / 1000
         update_squares(squares, dt)
         draw_squares(surface, squares, font, clock)
-
     pygame.quit()
 
 

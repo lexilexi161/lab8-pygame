@@ -1,0 +1,1 @@
+Q3 - a little not clean , sometimes the bounce around near the border  while not   teleporting maybe from the flee feature as this most often happens when there are clusters of squares. don't know how to fix :(
