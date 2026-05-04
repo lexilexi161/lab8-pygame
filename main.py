@@ -152,7 +152,8 @@ def update_squares(squares: List[dict], dt: float) -> None:
 
     for i in range(len(squares)):
         if squares[i]["age"] >= squares[i]["lifespan"]:
-            squares[i] = create_square()
+        #exercise 2 same size rebirth from original_size
+            squares[i] = create_square_fixed(squares[i]["original_size"])
 
 
 def draw_squares(surface: pygame.Surface, squares: List[dict], font: pygame.font.Font, clock: pygame.time.Clock) -> None:
