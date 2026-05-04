@@ -1,1 +1,2 @@
-Q3 - a little not clean , sometimes the bounce around near the border  while not   teleporting maybe from the flee feature as this most often happens when there are clusters of squares. don't know how to fix :(
+Q3 - a little not clean , sometimes the bounce around near the border  while not   teleporting maybe from the flee feature as this most often happens when there are clusters of squares. 
+Q5 - it works sometimes, but its very buggy, i tried following the idea from the helper list but i don't fully understand this feature.

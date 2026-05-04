@@ -119,6 +119,29 @@ def check_collision(a: dict, b: dict) -> bool:
     rect_a: pygame.rect = pygame.rect(a["x"], a["y"], a["size"], a["size"])
     rect_b: pygame.rect = pygame.rect(b["x"], b["y"], b["size"], b["size"])
     return rect_a.colliderect(rect_b)
+    
+
+
+def apply_eating(squares: List[dict]) -> None:
+    """Bigger squares eat smaller squares they collide with."""
+    eaten: set = set()  # indices of squares that got eaten this frame
+
+    for i in range(len(squares)):
+        for j in range(len(squares)):
+            if i == j:
+                continue
+            if j in eaten:
+                continue
+            
+            if squares[i]["size"] <= squares[j]["size"]:
+                continue
+            if check_collision(squares[i], squares[j]):
+                eaten.add(j)
+
+    # respawn eaten squares at their original size
+    for j in eaten:
+        original: int = squares[j]["original_size"]
+        squares[j] = create_square_fixed(original)
 
 
 def update_squares(squares: List[dict], dt: float) -> None:
