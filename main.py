@@ -48,9 +48,28 @@ def create_square() -> dict:
         "size": size,
         "max_speed": MAX_SPEED / size,
         "lifespan": random.uniform(30, 180),
-        "age": 0.0
+        "age": 0.0,
+        "original_size": size, 
     }
     return square
+
+
+def create_square_fixed(size: int) -> dict:
+    """Create a square with a specific fixed size."""
+    square = {
+        "x": float(random.randint(0, 800)),
+        "y": float(random.randint(0, 600)),
+        "vx": random.uniform(-200, 200),
+        "vy": random.uniform(-200, 200),
+        "color": (random.randint(50, 255), random.randint(50, 255), random.randint(50, 255)),
+        "size": size,
+        "max_speed": MAX_SPEED / size,
+        "lifespan": random.uniform(30, 180),
+        "age": 0.0,
+        "original_size": size,
+    }
+    return square
+
 
 
 def create_squares(count: int) -> List[dict]:
@@ -175,7 +194,11 @@ def handle_events() -> bool:
 def main() -> None:
     """Main function wiring the pieces together."""
     surface = init_pygame()
-    squares = create_squares(SQUARE_COUNT)
+    """ implementation of ex 1 5, 10 , 30 squares"""
+    squares: List[dict] = []
+    squares += [create_square_fixed(25) for _ in range(5)]
+    squares += [create_square_fixed(10) for _ in range(10)]
+    squares += [create_square_fixed(4)  for _ in range(30)]
     clock = pygame.time.Clock()
     font = pygame.font.SysFont(None, 36)
 
