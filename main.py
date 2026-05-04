@@ -126,18 +126,11 @@ def update_squares(squares: List[dict], dt: float) -> None:
         square["x"] = square["x"] + square["vx"] * dt
         square["y"] = square["y"] + square["vy"] * dt
 
-        if square["x"] + square["size"] > 800:
-            square["vx"] = -square["vx"]
-        if square["x"] < 0:
-            square["vx"] = -square["vx"]
-        if square["y"] + square["size"] > 600:
-            square["vy"] = -square["vy"]
-        if square["y"] < 0:
-            square["vy"] = -square["vy"]
+        
+        #ex 3 removed bouncig logic, remainder = inverse edge
+        square["x"] = square["x"] % 800
+        square["y"] = square["y"] % 600
 
-        # clamp position so squares never go outside the window
-        square["x"] = max(0, min(800 - square["size"], square["x"]))
-        square["y"] = max(0, min(600 - square["size"], square["y"]))
 
         speed = math.hypot(square["vx"], square["vy"])
         if speed > square["max_speed"]:
